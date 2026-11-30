@@ -10,6 +10,9 @@
   "labels": [
     "dependencies"
   ],
+  "assignees": [
+    "rmgpinto"
+  ],
   "automerge": false,
   "dependencyDashboard": {
     "enabled": true
