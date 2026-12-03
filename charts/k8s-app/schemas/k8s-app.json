@@ -468,6 +468,12 @@
             "default": "letsencrypt-prod",
             "description": "ClusterIssuer for each dedicated Gateway's per-host certificate."
           },
+          "loadBalancerNamePrefix": {
+            "type": "string",
+            "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?)?$",
+            "default": "",
+            "description": "Prefix for each dedicated Gateway's DO load-balancer name, joined with `-` (e.g. `stg` gives `stg-<namespace>-gateway-<network>`). Empty leaves the name as the Gateway's. Only the LB's name in DigitalOcean changes, not the Gateway's."
+          },
           "annotations": {
             "type": "object",
             "additionalProperties": {

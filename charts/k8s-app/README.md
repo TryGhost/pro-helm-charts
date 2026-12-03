@@ -1307,7 +1307,8 @@ certificates and the HTTP->HTTPS redirect are cluster infrastructure
 
 - a **Gateway** `<namespace>-gateway-<network>` (`gatewayClassName` from
   `gateway.dedicated.className`, DO load-balancer name pinned to the Gateway
-  name, `INTERNAL` network annotation for `dedicated-internal`,
+  name, prefixed with `gateway.dedicated.loadBalancerNamePrefix` when set,
+  `INTERNAL` network annotation for `dedicated-internal`,
   `allowedRoutes` restricted to the release namespace);
 - a cert-manager **Certificate** for the hostnames of the routes attached to
   it, against the `gateway.dedicated.issuer` ClusterIssuer (the shared
@@ -1346,6 +1347,7 @@ configuration; it selects nothing by itself:
 | `gateway.dedicated.annotations` | object | `{}` | Extra infrastructure annotations (DO load-balancer annotations). |
 | `gateway.dedicated.className` | string | `"cilium"` | GatewayClass for dedicated Gateways. |
 | `gateway.dedicated.issuer` | string | `"letsencrypt-prod"` | ClusterIssuer for each dedicated Gateway's per-host certificate. |
+| `gateway.dedicated.loadBalancerNamePrefix` | string | `""` | Prefix for each dedicated Gateway's DO load-balancer name, joined with `-` (e.g. `stg` gives `stg-<namespace>-gateway-<network>`). Empty leaves the name as the Gateway's. Only the LB's name in DigitalOcean changes, not the Gateway's. |
 | `gateway.shared` | object |  | The terraform-managed shared per-cluster Gateways. |
 | `gateway.shared.external` | object |  | The shared public Gateway. |
 | `gateway.shared.external.name` | string | `"shared-gateway"` | Name of the shared public Gateway. |

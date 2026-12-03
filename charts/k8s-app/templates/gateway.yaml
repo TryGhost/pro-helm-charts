@@ -21,8 +21,14 @@ spec:
   infrastructure:
     annotations:
       # Stable LB name: renaming or deleting the Gateway recreates the load
-      # balancer with a new IP (DNS re-propagates via external-dns).
+      # balancer with a new IP (DNS re-propagates via external-dns). The
+      # optional prefix (e.g. the environment) changes only the LB's name in
+      # DigitalOcean, not the Gateway's.
+      {{- with $root.Values.gateway.dedicated.loadBalancerNamePrefix }}
+      service.beta.kubernetes.io/do-loadbalancer-name: {{ printf "%s-%s" . $name }}
+      {{- else }}
       service.beta.kubernetes.io/do-loadbalancer-name: {{ $name }}
+      {{- end }}
       {{- if eq $net "internal" }}
       service.beta.kubernetes.io/do-loadbalancer-network: INTERNAL
       {{- end }}
