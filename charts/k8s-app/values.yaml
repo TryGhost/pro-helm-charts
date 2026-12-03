@@ -211,6 +211,10 @@ gateway:
     className: cilium
     # -- ClusterIssuer for each dedicated Gateway's per-host certificate.
     issuer: letsencrypt-prod
+    # -- Prefix for each dedicated Gateway's DO load-balancer name, joined
+    # with `-` (e.g. `stg` gives `stg-<namespace>-gateway-<network>`). Empty
+    # leaves the name as the Gateway's. Only the LB's name changes.
+    loadBalancerNamePrefix: ""
     # -- Extra infrastructure annotations (DO load-balancer annotations).
     annotations: {}
 

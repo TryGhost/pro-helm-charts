@@ -56,6 +56,7 @@ jobs:
           set -x
           base="-f $EX/values.base.yaml"
           ! helm template t "$CHART" $base --set secretsInjection.bogus=1 || exit 1
+          ! helm template t "$CHART" $base --set gateway.dedicated.loadBalancerNamePrefix=stg- || exit 1  # the chart adds the separator
           ! helm template t "$CHART" $base --set secretsInjection.store.kind=Nope || exit 1
           ! helm template t "$CHART" $base --set hotReload.enabled=true --set hotReload.controller=nope || exit 1  # unknown controller
           ! helm template t "$CHART" $base --set controllers.main.bogus=1 || exit 1  # bjw-s schema still applies
@@ -203,6 +204,10 @@ jobs:
           d=$(helm template myapp "$CHART" -n myapp -f "$EX/values.base.yaml" -f "$EX/values.staging.yaml" --set route.main.gateway=dedicated-external)
           yq 'select(.kind=="Gateway") | .metadata.name' <<<"$d" | grep -qx myapp-gateway-external
           yq 'select(.kind=="Gateway") | .spec.infrastructure.annotations["service.beta.kubernetes.io/do-loadbalancer-network"]' <<<"$d" | grep -qx null
+          yq 'select(.kind=="Gateway") | .spec.infrastructure.annotations["service.beta.kubernetes.io/do-loadbalancer-name"]' <<<"$d" | grep -qx myapp-gateway-external
+          yq 'select(.kind=="Gateway") | .spec.infrastructure.annotations["service.beta.kubernetes.io/do-loadbalancer-name"]' \
+            <<<"$(helm template myapp "$CHART" -n myapp -f "$EX/values.base.yaml" -f "$EX/values.staging.yaml" --set route.main.gateway=dedicated-external --set gateway.dedicated.loadBalancerNamePrefix=stg)" \
+            | grep -qx stg-myapp-gateway-external
           yq 'select(.kind=="Certificate") | .spec.dnsNames[0]' <<<"$d" | grep -qx myapp.ghostinfra.net
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp-gateway-external-https-redirect") | .spec.rules[0].filters[0].type' <<<"$d" | grep -qx RequestRedirect
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp") | .spec.parentRefs[0].name' <<<"$d" | grep -qx myapp-gateway-external
