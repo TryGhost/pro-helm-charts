@@ -1309,7 +1309,10 @@ certificates and the HTTP->HTTPS redirect are cluster infrastructure
   `gateway.dedicated.className`, DO load-balancer name pinned to the Gateway
   name, prefixed with `gateway.dedicated.loadBalancerNamePrefix` when set,
   `INTERNAL` network annotation for `dedicated-internal`,
-  `allowedRoutes` restricted to the release namespace);
+  `allowedRoutes` restricted to the release namespace). Extra load-balancer
+  annotations come from `gateway.dedicated.annotations` (every dedicated
+  Gateway) and `gateway.dedicated.<network>.annotations` (that one only, e.g.
+  an IP allowlist on the external load balancer);
 - a cert-manager **Certificate** for the hostnames of the routes attached to
   it, against the `gateway.dedicated.issuer` ClusterIssuer (the shared
   wildcard certs do not apply to a dedicated Gateway) — the render fails if
@@ -1344,8 +1347,12 @@ configuration; it selects nothing by itself:
 |---|---|---|---|
 | `gateway` | object |  | Gateway attachment: platform facts and dedicated-gateway configuration. Routes select their gateway via route.<id>.gateway; this key selects nothing by itself. |
 | `gateway.dedicated` | object |  | Configuration for dedicated (per-app) Gateways, rendered when a route selects dedicated-internal or dedicated-external. Each is its own DO load balancer. |
-| `gateway.dedicated.annotations` | object | `{}` | Extra infrastructure annotations (DO load-balancer annotations). |
+| `gateway.dedicated.annotations` | object | `{}` | Extra infrastructure annotations (DO load-balancer annotations) for every dedicated Gateway. |
 | `gateway.dedicated.className` | string | `"cilium"` | GatewayClass for dedicated Gateways. |
+| `gateway.dedicated.external` | object |  | Configuration for the dedicated external Gateway only. |
+| `gateway.dedicated.external.annotations` | object | `{}` | Extra infrastructure annotations for the dedicated external Gateway only (e.g. `do-loadbalancer-allow-rules`, which must not reach the internal load balancer). A key also set in gateway.dedicated.annotations takes this value. |
+| `gateway.dedicated.internal` | object |  | Configuration for the dedicated internal Gateway only. |
+| `gateway.dedicated.internal.annotations` | object | `{}` | Extra infrastructure annotations for the dedicated internal Gateway only. A key also set in gateway.dedicated.annotations takes this value. |
 | `gateway.dedicated.issuer` | string | `"letsencrypt-prod"` | ClusterIssuer for each dedicated Gateway's per-host certificate. |
 | `gateway.dedicated.loadBalancerNamePrefix` | string | `""` | Prefix for each dedicated Gateway's DO load-balancer name, joined with `-` (e.g. `stg` gives `stg-<namespace>-gateway-<network>`). Empty leaves the name as the Gateway's. Only the LB's name in DigitalOcean changes, not the Gateway's. |
 | `gateway.shared` | object |  | The terraform-managed shared per-cluster Gateways. |

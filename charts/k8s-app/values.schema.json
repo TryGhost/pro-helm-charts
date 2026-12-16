@@ -16399,7 +16399,37 @@
                 "type": "string"
               },
               "default": {},
-              "description": "Extra infrastructure annotations (DO load-balancer annotations)."
+              "description": "Extra infrastructure annotations (DO load-balancer annotations) for every dedicated Gateway."
+            },
+            "internal": {
+              "description": "Configuration for the dedicated internal Gateway only.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "annotations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "default": {},
+                  "description": "Extra infrastructure annotations for the dedicated internal Gateway only. A key also set in gateway.dedicated.annotations takes this value."
+                }
+              }
+            },
+            "external": {
+              "description": "Configuration for the dedicated external Gateway only.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "annotations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "default": {},
+                  "description": "Extra infrastructure annotations for the dedicated external Gateway only (e.g. `do-loadbalancer-allow-rules`, which must not reach the internal load balancer). A key also set in gateway.dedicated.annotations takes this value."
+                }
+              }
             }
           },
           "required": [
