@@ -33,7 +33,7 @@ spec:
       service.beta.kubernetes.io/do-loadbalancer-network: INTERNAL
       {{- end }}
       {{- /* This network's annotations win over the ones for every dedicated Gateway. */}}
-      {{- with merge (dict) (index $root.Values.gateway.dedicated $net).annotations $root.Values.gateway.dedicated.annotations }}
+      {{- with mergeOverwrite (dict) $root.Values.gateway.dedicated.annotations (index $root.Values.gateway.dedicated $net).annotations }}
       {{- toYaml . | nindent 6 }}
       {{- end }}
   listeners:
