@@ -212,11 +212,12 @@ jobs:
           a=$(helm template myapp "$CHART" -n myapp -f "$EX/values.base.yaml" -f "$EX/values.staging.yaml" --set route.main.gateway=dedicated-external \
             --set route.internal.gateway=dedicated-internal --set 'route.internal.hostnames[0]=myapp-internal.ghostinfra.net' \
             --set gateway.dedicated.annotations.both=shared --set gateway.dedicated.annotations.clash=shared \
-            --set gateway.dedicated.external.annotations.only=external --set gateway.dedicated.external.annotations.clash=external)
+            --set gateway.dedicated.external.annotations.only=external --set gateway.dedicated.external.annotations.clash=external \
+            --set gateway.dedicated.annotations.blank=shared --set-string gateway.dedicated.external.annotations.blank=)  # an empty value wins too
           # Compared whole, not with grep -q: with two Gateways in the render the match is not yq's last line, and grep leaving early fails the pipe.
-          ann() { yq 'select(.kind=="Gateway" and .metadata.name=="myapp-gateway-'"$1"'") | .spec.infrastructure.annotations | .both + "," + (.only // "unset") + "," + .clash' <<<"$a" | grep -v '^---$'; }
-          [ "$(ann external)" = "shared,external,external" ]
-          [ "$(ann internal)" = "shared,unset,shared" ]
+          ann() { yq 'select(.kind=="Gateway" and .metadata.name=="myapp-gateway-'"$1"'") | .spec.infrastructure.annotations | .both + "," + (.only // "unset") + "," + .clash + "," + .blank' <<<"$a" | grep -v '^---$'; }
+          [ "$(ann external)" = "shared,external,external," ]
+          [ "$(ann internal)" = "shared,unset,shared,shared" ]
           yq 'select(.kind=="Certificate") | .spec.dnsNames[0]' <<<"$d" | grep -qx myapp.ghostinfra.net
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp-gateway-external-https-redirect") | .spec.rules[0].filters[0].type' <<<"$d" | grep -qx RequestRedirect
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp") | .spec.parentRefs[0].name' <<<"$d" | grep -qx myapp-gateway-external
