@@ -213,8 +213,10 @@ jobs:
             --set route.internal.gateway=dedicated-internal --set 'route.internal.hostnames[0]=myapp-internal.ghostinfra.net' \
             --set gateway.dedicated.annotations.both=shared --set gateway.dedicated.annotations.clash=shared \
             --set gateway.dedicated.external.annotations.only=external --set gateway.dedicated.external.annotations.clash=external)
-          yq 'select(.kind=="Gateway" and .metadata.name=="myapp-gateway-external") | .spec.infrastructure.annotations | [.both, .only, .clash] | join(",")' <<<"$a" | grep -qx shared,external,external
-          yq 'select(.kind=="Gateway" and .metadata.name=="myapp-gateway-internal") | .spec.infrastructure.annotations | [.both, .only // "unset", .clash] | join(",")' <<<"$a" | grep -qx shared,unset,shared
+          # Compared whole, not with grep -q: with two Gateways in the render the match is not yq's last line, and grep leaving early fails the pipe.
+          ann() { yq 'select(.kind=="Gateway" and .metadata.name=="myapp-gateway-'"$1"'") | .spec.infrastructure.annotations | .both + "," + (.only // "unset") + "," + .clash' <<<"$a" | grep -v '^---$'; }
+          [ "$(ann external)" = "shared,external,external" ]
+          [ "$(ann internal)" = "shared,unset,shared" ]
           yq 'select(.kind=="Certificate") | .spec.dnsNames[0]' <<<"$d" | grep -qx myapp.ghostinfra.net
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp-gateway-external-https-redirect") | .spec.rules[0].filters[0].type' <<<"$d" | grep -qx RequestRedirect
           yq 'select(.kind=="HTTPRoute" and .metadata.name=="myapp") | .spec.parentRefs[0].name' <<<"$d" | grep -qx myapp-gateway-external
