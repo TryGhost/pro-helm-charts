@@ -215,8 +215,19 @@ gateway:
     # with `-` (e.g. `stg` gives `stg-<namespace>-gateway-<network>`). Empty
     # leaves the name as the Gateway's. Only the LB's name changes.
     loadBalancerNamePrefix: ""
-    # -- Extra infrastructure annotations (DO load-balancer annotations).
+    # -- Extra infrastructure annotations (DO load-balancer annotations) for
+    # every dedicated Gateway.
     annotations: {}
+    internal:
+      # -- Extra infrastructure annotations for the dedicated internal
+      # Gateway only. A key also set above takes this value.
+      annotations: {}
+    external:
+      # -- Extra infrastructure annotations for the dedicated external
+      # Gateway only (e.g. `do-loadbalancer-allow-rules`, which must not
+      # reach the internal load balancer). A key also set above takes this
+      # value.
+      annotations: {}
 
 # -- Monitoring. Keyed maps so an environment can override or disable
 # (`enabled: false`) a single entry. Nothing renders on PR previews.
