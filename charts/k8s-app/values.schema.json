@@ -15973,7 +15973,7 @@
       ]
     },
     "migrations": {
-      "description": "Database migrations Job: runs `command` in the app's own container (image, envFrom and env, including the injected database vars) at ArgoCD sync-wave -1, after the preview database (-2) and before the workloads (0).",
+      "description": "Database migrations Job: runs `command` in the app's own container (image, envFrom, env including the injected database vars, and securityContext) at ArgoCD sync-wave -1, after the preview database (-2) and before the workloads (0).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -15997,7 +15997,7 @@
           "default": "main"
         },
         "container": {
-          "description": "Container in that controller to copy image, envFrom and env from.",
+          "description": "Container in that controller to copy image, envFrom, env and securityContext from.",
           "type": "string",
           "minLength": 1,
           "default": "main"

@@ -231,6 +231,11 @@ spec:
             requests:
               cpu: 250m
               memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -570,6 +575,11 @@ spec:
                 name: myapp
           image: registry.digitalocean.com/ghost/myapp:__IMAGE_SHA__
           name: main
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
 ---
 apiVersion: v1
 kind: Service

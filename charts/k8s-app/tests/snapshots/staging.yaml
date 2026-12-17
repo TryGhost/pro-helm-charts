@@ -157,6 +157,11 @@ spec:
             requests:
               cpu: 500m
               memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           startupProbe:
             failureThreshold: 30
             httpGet:
@@ -369,6 +374,11 @@ spec:
                 name: myapp
           image: registry.digitalocean.com/ghost/myapp:__IMAGE_SHA__
           name: main
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor

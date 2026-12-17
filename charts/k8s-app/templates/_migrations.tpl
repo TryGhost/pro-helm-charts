@@ -10,11 +10,13 @@ workloads start:
    -1  this Job (the schema is current)
     0  Deployments and everything else
 
-The Job's container is the app's own container (image, envFrom and env of
-`migrations.controller` / `migrations.container`) with `command` replaced, so
-it sees the same ConfigMap and the same injected database env — including a
-preview's `db__connection__database` override. Nothing else is copied:
-probes, args and lifecycle belong to the long-running container.
+The Job's container is the app's own container (image, envFrom, env and
+securityContext of `migrations.controller` / `migrations.container`) with
+`command` replaced, so it sees the same ConfigMap and the same injected
+database env — including a preview's `db__connection__database` override —
+and runs with the same privileges, which a namespace enforcing the restricted
+Pod Security level requires of every pod. Nothing else is copied: probes,
+args and lifecycle belong to the long-running container.
 
 Rendered as a values fragment (a `type: job` controller), so the library
 builds it and the chart's own env injection reaches it like any other
@@ -36,7 +38,7 @@ in sync.
   {{- fail (printf "migrations.container '%s' does not exist under controllers.%s.containers" $m.container $m.controller) -}}
 {{- end -}}
 {{- $container := dict "command" $m.command -}}
-{{- range $key := (list "image" "envFrom" "env") -}}
+{{- range $key := (list "image" "envFrom" "env" "securityContext") -}}
   {{- with (get $src $key) -}}
     {{- $_ := set $container $key . -}}
   {{- end -}}
