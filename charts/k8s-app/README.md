@@ -1106,8 +1106,11 @@ before the workloads start. Its container is the container named by
 `controller`/`container` (`main`/`main`) with `command` replaced: the same
 image, `envFrom` and `env`, including the database variables the chart
 injects and any override the environment adds, so migrations and the app
-always read the same configuration. Probes, args and lifecycle are not
-copied — they belong to the long-running container.
+always read the same configuration. The container's `securityContext` is
+copied too, so a namespace that enforces the `restricted` Pod Security level
+admits the Job's pod like the app's; with `readOnlyRootFilesystem` the
+migration command must not write to the image's filesystem. Probes, args and
+lifecycle are not copied — they belong to the long-running container.
 
 ```yaml
 migrations:
@@ -1148,10 +1151,10 @@ git-sync delivers — a preview whose migrations changed needs an image build.
 <!-- values: migrations -->
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `migrations` | object |  | Database migrations Job: runs `command` in the app's own container (image, envFrom and env, including the injected database vars) at ArgoCD sync-wave -1, after the preview database (-2) and before the workloads (0). |
+| `migrations` | object |  | Database migrations Job: runs `command` in the app's own container (image, envFrom, env including the injected database vars, and securityContext) at ArgoCD sync-wave -1, after the preview database (-2) and before the workloads (0). |
 | `migrations.backoffLimit` | integer | `2` | Job retries before the sync fails. |
 | `migrations.command` | array | `[]` | Command that runs the migrations, e.g. [./node_modules/.bin/knex, migrate:latest]. Required when enabled. |
-| `migrations.container` | string | `"main"` | Container in that controller to copy image, envFrom and env from. |
+| `migrations.container` | string | `"main"` | Container in that controller to copy image, envFrom, env and securityContext from. |
 | `migrations.controller` | string | `"main"` | Controller (under controllers) whose container the Job copies. |
 | `migrations.enabled` | boolean | `false` | Render the migrations Job. |
 <!-- /values -->

@@ -34,6 +34,11 @@ controllers:
         envFrom:
           - configMapRef:
               identifier: config
+        # Copied to the migrations Job with the image, envFrom and env
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
         probes:
           startup:
             enabled: true
